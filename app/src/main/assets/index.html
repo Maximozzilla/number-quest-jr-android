@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>NoPop Number Quest Jr</title><style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;color:#123a5c}
+#game{position:fixed;inset:0;background:linear-gradient(180deg,#aee7ff 0,#d8f7d0 58%,#fff3c4 100%)}
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px)+12px);z-index:5;display:none;gap:7px}
+.hud.on{display:flex}#hudL{left:10px;flex-direction:column;align-items:flex-start}#hudR{right:10px}
+.pill{background:rgba(18,58,92,.45);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:800}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(18,58,92,.45);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;text-align:center;overflow-y:auto}
+.screen.on{display:flex}
+h1{font-size:42px;margin:6px 0 2px;color:#0d5c8c;text-shadow:0 2px 0 #fff}
+.sub{margin:4px 0 14px;font-size:16px;max-width:420px;line-height:1.45}
+.badge{font-size:12px;font-weight:900;letter-spacing:.14em;color:#0d5c8c;border:1.5px solid #0d5c8c;border-radius:999px;padding:5px 14px;background:rgba(255,255,255,.55)}
+.tag{font-size:14px;font-weight:800;color:#0d5c8c;margin-top:16px}
+.btn{display:block;width:min(320px,86vw);margin:7px auto;padding:15px;border:none;border-radius:999px;font-size:19px;font-weight:900;cursor:pointer;color:#fff;background:linear-gradient(180deg,#ffb340,#ff7b3f);box-shadow:0 6px 16px rgba(255,130,50,.45)}
+.btn.alt{background:rgba(255,255,255,.75);color:#0d5c8c;border:1.5px solid #7cc4e8;box-shadow:none;font-size:16px;padding:12px}
+.btn:active{transform:scale(.97)}
+.big{font-size:66px;line-height:1.1}
+#play{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:104px 18px 30px}
+#play.on{display:flex}
+#mascot{font-size:54px;transition:transform .25s}
+#mascot.hop{animation:hop .5s ease}@keyframes hop{40%{transform:translateY(-16px) rotate(-6deg)}}
+#qCard{background:rgba(255,255,255,.92);border-radius:26px;padding:20px 26px;box-shadow:0 10px 26px rgba(20,80,120,.22);margin:8px 0 16px;min-width:min(340px,88vw)}
+#qText{font-size:46px;font-weight:900;letter-spacing:.02em}
+#qSub{font-size:15px;color:#4a7a9c;font-weight:700;margin-top:2px}
+#dots{font-size:15px;letter-spacing:4px;color:#0d5c8c;margin-bottom:12px}
+#answers{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(360px,90vw)}
+.ans{padding:18px 6px;font-size:28px;font-weight:900;border:none;border-radius:20px;cursor:pointer;color:#123a5c;background:#fff;box-shadow:0 5px 0 #b9dcee,0 8px 16px rgba(20,80,120,.16)}
+.ans:active{transform:scale(.96)}
+.ans.good{background:#c9f5c2;box-shadow:0 5px 0 #7ed491}
+.ans.bad{background:#ffd9d9;box-shadow:0 5px 0 #f0a0a0}
+.ans:disabled{opacity:.85}
+#feed{min-height:30px;font-size:18px;font-weight:900;margin-top:14px;color:#1c7a3d}
+.lvgrid{display:grid;grid-template-columns:repeat(6,52px);gap:9px;justify-content:center;margin:8px 0}
+.lv{width:52px;height:58px;border-radius:14px;border:1.5px solid #7cc4e8;background:rgba(255,255,255,.85);color:#0d5c8c;font-weight:900;font-size:17px;cursor:pointer}
+.lv small{display:block;font-size:11px;color:#ff9d2e;letter-spacing:1px}
+.lv.locked{opacity:.4;cursor:default}
+h2{margin:12px 0 2px;font-size:20px;color:#0d5c8c}
+.stars{font-size:48px;color:#ffae2e;letter-spacing:8px}
+.badges{font-size:34px;letter-spacing:6px;min-height:44px}
+.panel{background:rgba(255,255,255,.85);border:1.5px solid #b9dcee;border-radius:20px;padding:18px 22px;max-width:400px;line-height:1.55;font-size:15px;text-align:left}
+.confetti{position:absolute;top:-10px;font-size:20px;animation:fall 2.6s linear forwards;pointer-events:none;z-index:9}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.2}}
+</style></head><body><div id="game">
+<div class="hud" id="hudL"><div class="pill" id="hudLevel">Level 1</div><div class="pill" id="hudScore">⭐ 0</div></div>
+<div class="hud" id="hudR"><div class="pill" id="hudStreak">🔥 0</div><button class="iconbtn" id="muteBtn" aria-label="Sound">♪</button><button class="iconbtn" id="pauseBtn" aria-label="Pause">❚❚</button></div>
+
+<div id="play"><div id="mascot">🦉</div>
+<div id="qCard"><div id="qText">7 + 5 = ?</div><div id="qSub">Addition Meadow</div></div>
+<div id="dots"></div><div id="answers"></div><div id="feed"></div></div>
+
+<div class="screen on" id="menu">
+ <div class="badge">NOPOP · AD-FREE GAMES AND APPS</div><div class="big">🦉🔢</div>
+ <h1>Number Quest Jr</h1><p class="sub">Join Professor Hoot on a maths adventure for ages 7–12! Add, subtract, multiply and divide your way through 4 magical worlds. No timers, no pressure — just stars and badges.</p>
+ <button class="btn" id="playBtn">▶ Start quest</button>
+ <button class="btn alt" id="levelsBtn">Worlds &amp; levels</button>
+ <button class="btn alt" id="howBtn">How to play</button>
+ <div class="tag">No ads. No popups. Just play.</div>
+</div>
+
+<div class="screen" id="levels"><h1 style="font-size:32px">Worlds</h1><div id="lvBox"></div>
+<button class="btn alt" data-back>← Back</button></div>
+
+<div class="screen" id="how"><h1 style="font-size:32px">How to play</h1>
+<div class="panel">🦉 Professor Hoot asks <b>10 questions</b> each level. Tap the right answer from the four choices.<br><br>
+🌟 Get answers right to build a <b>streak</b> and earn up to <b>★★★</b> per level. Wrong answers are never punished — Hoot shows you the answer and the quest adapts to help you.<br><br>
+🏅 Finish worlds to collect badges: ➕ Addition Meadow, ➖ Subtraction Springs, ✖️ Multiplication Mountain, ➗ Division Dunes, then the Mixed-Up Castle finale!</div>
+<button class="btn" data-back>← Back</button></div>
+
+<div class="screen" id="pause"><h1 style="font-size:34px">Paused</h1>
+<button class="btn" id="resumeBtn">▶ Resume</button>
+<button class="btn alt" id="restartBtn">Restart level</button>
+<button class="btn alt" id="quitBtn">Menu</button></div>
+
+<div class="screen" id="done"><div class="big" id="doneFace">🏆</div><h1 style="font-size:34px" id="doneTitle">Level complete!</h1>
+<div class="stars" id="doneStars">★★★</div><div class="badges" id="doneBadges"></div><p class="sub" id="doneInfo"></p>
+<button class="btn" id="nextBtn">Next level ▶</button>
+<button class="btn alt" id="replayBtn">Play again</button>
+<button class="btn alt" id="doneMenuBtn">Menu</button></div>
+</div>
+<script>
+"use strict";
+const WORLDS=[
+ {name:"Addition Meadow",icon:"➕",op:"+"},
+ {name:"Subtraction Springs",icon:"➖",op:"−"},
+ {name:"Multiplication Mountain",icon:"✖️",op:"×"},
+ {name:"Division Dunes",icon:"➗",op:"÷"},
+ {name:"Mixed-Up Castle",icon:"🏰",op:"?"}];
+const PER_WORLD=6,LEVELS=WORLDS.length*PER_WORLD,QUESTIONS=10;
+function ri(rng,lo,hi){return lo+Math.floor(rng()*(hi-lo+1));}
+// tier 0..5 within a world; adaptive offset shifts difficulty during play
+function makeQuestion(world,tier,rng){
+  const t=Math.max(0,Math.min(8,tier));let op=WORLDS[world].op;
+  if(op==="?")op=["+","−","×","÷"][ri(rng,0,3)];
+  let a,b,ans;
+  if(op==="+"){const max=10+t*14;a=ri(rng,2,max);b=ri(rng,2,max);ans=a+b;}
+  else if(op==="−"){const max=10+t*14;a=ri(rng,3,max+8);b=ri(rng,1,a-1);ans=a-b;}
+  else if(op==="×"){const maxA=3+Math.min(9,t+2);a=ri(rng,2,maxA);b=ri(rng,2,3+Math.min(9,t+3));ans=a*b;}
+  else{b=ri(rng,2,3+Math.min(9,t+3));ans=ri(rng,2,3+Math.min(9,t+2));a=b*ans;}
+  const opts=new Set([ans]);
+  while(opts.size<4){const d=ans+ri(rng,-10,10)+(rng()<.3?ri(rng,-2,2):0);
+    if(d!==ans&&d>=0)opts.add(d);}
+  const choices=[...opts];
+  for(let i=choices.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[choices[i],choices[j]]=[choices[j],choices[i]];}
+  return{a,b,op,ans,choices,text:a+" "+op+" "+b+" = ?"};
+}
+function starsFor(correct){return correct>=9?3:correct>=7?2:correct>=5?1:0;}
+if(typeof module!=="undefined")module.exports={makeQuestion,starsFor,WORLDS,LEVELS,QUESTIONS};
+
+if(typeof document!=="undefined"){
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem("numberquestjr_"+k);return v?JSON.parse(v):d;}catch(e){return d;}},
+ set(k,v){try{localStorage.setItem("numberquestjr_"+k,JSON.stringify(v));}catch(e){}}};
+let save=store.get("save",{unlocked:1,stars:{},badges:[],muted:false,totalStars:0});
+let level=0,qIndex=0,correct=0,streak=0,bestStreak=0,adapt=0,current=null,locked=false,playing=false;
+let AC=null;
+function beep(f,d){if(save.muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+ const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;
+ g.gain.setValueAtTime(.13,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.15));
+ o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.15));}catch(e){}}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms);}catch(e){}}
+function show(id){["menu","levels","how","pause","done"].forEach(s=>$(s).classList.toggle("on",s===id));
+ const inGame=!id;$("play").classList.toggle("on",inGame);
+ $("hudL").classList.toggle("on",inGame);$("hudR").classList.toggle("on",inGame);}
+function startLevel(lv){level=lv;qIndex=0;correct=0;streak=0;bestStreak=0;adapt=0;playing=true;
+ const world=Math.floor(lv/PER_WORLD);
+ $("hudLevel").textContent=WORLDS[world].icon+" Lv "+(lv+1);
+ $("qSub").textContent=WORLDS[world].name;updateHud();show(null);nextQ();}
+function updateHud(){$("hudScore").textContent="⭐ "+correct+"/"+QUESTIONS;
+ $("hudStreak").textContent="🔥 "+streak;
+ $("dots").textContent="●".repeat(qIndex)+"○".repeat(QUESTIONS-qIndex);}
+function nextQ(){if(qIndex>=QUESTIONS)return finish();
+ const world=Math.floor(level/PER_WORLD),tier=(level%PER_WORLD)+adapt;
+ current=makeQuestion(world,tier,Math.random);locked=false;
+ $("qText").textContent=current.text;$("feed").textContent="";
+ $("mascot").textContent=["🦉","🦊","🐼","🐸","🦁"][world];
+ const box=$("answers");box.innerHTML="";
+ current.choices.forEach(c=>{const b=document.createElement("button");b.className="ans";
+  b.textContent=c;b.onclick=()=>answer(c,b);box.appendChild(b);});
+ updateHud();}
+const PRAISE=["Brilliant! 🌟","Super work! 🎉","You got it! ⭐","Maths star! 🏅","Hoot hoot, correct! 🦉"];
+function answer(c,btn){if(locked||!playing)return;locked=true;
+ const btns=[...$("answers").children];btns.forEach(b=>b.disabled=true);
+ if(c===current.ans){correct++;streak++;bestStreak=Math.max(bestStreak,streak);
+   if(streak%3===0)adapt=Math.min(3,adapt+1);
+   btn.classList.add("good");$("feed").textContent=PRAISE[Math.floor(Math.random()*PRAISE.length)];
+   $("feed").style.color="#1c7a3d";beep(880,.14);setTimeout(()=>beep(1175,.18),100);buzz(20);
+   $("mascot").classList.remove("hop");void $("mascot").offsetWidth;$("mascot").classList.add("hop");}
+ else{streak=0;adapt=Math.max(-2,adapt-1);btn.classList.add("bad");
+   btns.forEach(b=>{if(+b.textContent===current.ans)b.classList.add("good");});
+   $("feed").textContent="Good try! "+current.a+" "+current.op+" "+current.b+" = "+current.ans;
+   $("feed").style.color="#b3541e";beep(300,.18);buzz(40);}
+ qIndex++;updateHud();setTimeout(nextQ,1150);}
+function finish(){playing=false;const s=starsFor(correct);
+ const world=Math.floor(level/PER_WORLD);
+ if(s>0){save.stars[level]=Math.max(save.stars[level]||0,s);
+   save.unlocked=Math.max(save.unlocked,Math.min(LEVELS,level+2));}
+ let newBadge="";
+ if((level+1)%PER_WORLD===0&&s>0&&!save.badges.includes(world)){
+   save.badges.push(world);newBadge=WORLDS[world].icon;}
+ save.totalStars=Object.values(save.stars).reduce((a,b)=>a+b,0);
+ store.set("save",save);
+ $("doneFace").textContent=s===3?"🏆":s>0?"🎉":"🦉";
+ $("doneTitle").textContent=s===0?"Keep practising!":level===LEVELS-1?"Quest complete! 👑":"Level complete!";
+ $("doneStars").textContent="★★★".slice(0,s)+"☆☆☆".slice(0,3-s);
+ $("doneBadges").textContent=newBadge?("New badge: "+newBadge):save.badges.map(w=>WORLDS[w].icon).join(" ");
+ $("doneInfo").textContent="You got "+correct+" of "+QUESTIONS+" right · Best streak 🔥 "+bestStreak+
+   (s===0?" · Get 5 right to earn a star and unlock the next level.":"");
+ $("nextBtn").style.display=(s>0&&level<LEVELS-1)?"":"none";
+ show("done");
+ if(s>0){beep(784,.2);setTimeout(()=>beep(988,.2),150);setTimeout(()=>beep(1319,.35),300);
+  for(let i=0;i<30;i++){const c=document.createElement("div");c.className="confetti";
+   c.textContent=["⭐","🎉","🔢","✨"][i%4];c.style.left=Math.random()*100+"vw";
+   c.style.animationDelay=(Math.random()*.8)+"s";$("game").appendChild(c);setTimeout(()=>c.remove(),3800);}}}
+function buildLevels(){const box=$("lvBox");box.innerHTML="";
+ WORLDS.forEach((w,wi)=>{const h=document.createElement("h2");
+  h.textContent=w.icon+" "+w.name+(save.badges.includes(wi)?" 🏅":"");box.appendChild(h);
+  const g=document.createElement("div");g.className="lvgrid";
+  for(let i=0;i<PER_WORLD;i++){const lv=wi*PER_WORLD+i,b=document.createElement("button");b.className="lv";
+   const locked=lv+1>save.unlocked;if(locked)b.classList.add("locked");
+   b.innerHTML=locked?"🔒":(i+1)+"<small>"+"★".repeat(save.stars[lv]||0)+"</small>";
+   b.onclick=()=>{if(!locked)startLevel(lv);};g.appendChild(b);}
+  box.appendChild(g);});}
+$("playBtn").onclick=()=>startLevel(Math.min(save.unlocked,LEVELS)-1);
+$("levelsBtn").onclick=()=>{buildLevels();show("levels");};
+$("howBtn").onclick=()=>show("how");
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("menu"));
+$("pauseBtn").onclick=()=>{playing=false;show("pause");};
+$("resumeBtn").onclick=()=>{playing=true;show(null);};
+$("restartBtn").onclick=()=>startLevel(level);
+$("quitBtn").onclick=()=>show("menu");
+$("nextBtn").onclick=()=>startLevel(level+1);
+$("replayBtn").onclick=()=>startLevel(level);
+$("doneMenuBtn").onclick=()=>show("menu");
+$("muteBtn").textContent=save.muted?"✕":"♪";
+$("muteBtn").onclick=()=>{save.muted=!save.muted;store.set("save",save);$("muteBtn").textContent=save.muted?"✕":"♪";};
+}
+</script></body></html>
